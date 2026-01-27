@@ -86,3 +86,10 @@ This service must be highly available. If it dies the memory of what the system 
 - **Blob Storage**: Holds the heavy CSV/Parquet files.
 - **Metadata Store (PostgreSQL/Etcd)**: Holds the "State" - the graph layouts, the user profiles, and the job statuses.
 - **Event Bus (NATS)**: The "Log of Intent". It stores the messages that haven't been processed yet.
+
+| Service Pillar | Its "Secret" (Internal Logic) | What it Exposes (Public Interface) |
+| -- | -- | -- |
+Sino-Gateway | Auth logic, API rate limits, request sanitization. | A clean, authenticated REST/GraphQL API.
+Sino-Brain | The DAG solver, the state of the "Playground," Job ID generation. | The "Source of Truth" for current project states.
+Sino-Compute | The specific math libraries (NumPy, SciPy), local temp file handling. | A "Task Receiver" that accepts data and returns results.
+Sino-Persistence | Object hashing logic, database schema, disk cleanup policies. | A "Key-Value" style interface for data and metadata.
