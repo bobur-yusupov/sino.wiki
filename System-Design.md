@@ -54,3 +54,16 @@ Here is how the components interact in a high-level flow:
 3. Workers -> Pull Tasks from NATS, pull Data from MinIO.
 4. Workers -> Run Physics Logic, write Results to MinIO.
 5. Persistence Layer -> Records the Lineage (Input -> Function -> Output).
+
+
+## Architectural Decomposition
+
+### 1. The Gateway Service (The Sentinel)
+- **Boundary**: The edge between the public internet and the internal cluster.
+- **Responsibilities**:
+  - **Authentication/Authorization**: Is the user allowed to access the "Biophysics" dataset?
+  - **Rate Limiting**: Protect the system from a rogue script or a massive file upload.
+  - **Schema Validation**: Ensure the incoming "Node Map" from the UI is syntactically correct before it even hits the "Brain"
+- **First Principle**: Trust Nothing. This is the only service that touches the outside world.
+
+
