@@ -66,4 +66,23 @@ Here is how the components interact in a high-level flow:
   - **Schema Validation**: Ensure the incoming "Node Map" from the UI is syntactically correct before it even hits the "Brain"
 - **First Principle**: Trust Nothing. This is the only service that touches the outside world.
 
+### 2. The Orchestrator
+- **Boundary**: The "Brain" of the system.
+- **Responsibilities**:
+  - **DAG Resolution** It takes the "Node Map" and converts it into a sequence of executable tasks
+  - **Job Lifecycle Management**: It tracks if a job is `PENDING`, `RUNNING` or `FAILED`.
+  - **Lineage Mapping**: It records that "Result B" came from "Input A".
+This service must be highly available. If it dies the memory of what the system is currently doing dies with it.
 
+### 3. The Compute Worker Pool (The Function Plane)
+- **Boundary**: The "Stateless" processing units.
+- **Responsibilities**:
+  - **Data Ingestion**: Pulling specific blobs from MinIO
+  - **Transformation**: Executing the physics math (NumPy/SciPy).
+  - **Result Export**: Writing the new blob back to MinIO.
+- Design Constraint: Isolation. One worker's crash must never affect another.
+
+### 4. The Persistence Plane (The Truth)
+- **Blob Storage**: Holds the heavy CSV/Parquet files.
+- **Metadata Store (PostgreSQL/Etcd)**: Holds the "State" - the graph layouts, the user profiles, and the job statuses.
+- **Event Bus (NATS)**: The "Log of Intent". It stores the messages that haven't been processed yet.
