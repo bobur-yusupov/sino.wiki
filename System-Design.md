@@ -1,1 +1,56 @@
 # Welcome to the System Design Page
+
+## 1. The Core Architectural Pillars
+
+We divide the system into three different "Planes":
+
+| Plane | Responsibility | First Principle |
+|-------|----------------|-----------------|
+| Control Plane | Management & Logic | The "Brain" that knows the what and how, but does not do the work |
+| Data Plane | Execution & Math | The "Muscle" that performs heavy computation in isolation |
+| Persistence Plane | Truth & History | The "Memory" that stores immutable raw data and its lineage |
+
+***
+
+## 2. High-Level Blueprint (CNCF Native)
+
+This design ensures that **Sino** is entirely cloud-agnostic and can run on any private server using standard CNCF components.
+
+### A. The Entry Point (API Gateway & Ingress)
+
+- **Role**: The "Air Traffic Controller". It validates incoming requests from the No-Code UI.
+- **Design**: It translates user-drawn "nodes" into a **Directed Acyclic Graph (DAG)**.
+
+### B. The Orchestrator (The Brain)
+
+- **Role**: It receives the DAG and calculates the **Execution Path**.
+- **Logic**: If the user connects "Filter A" -> "Math B" -> "Graph C," the Orchestrator determines that "Filter A" must finish before "Math B" starts.
+- **Engineering Goal**: It manages the state of every project without ever touching the actual data files.
+
+### C. The Message Bus (The Nervous System)
+- **Role**: Decouples the Brain from the Muscle using **NATS**
+- **Logic**: The Orchestrator pishes a "Tasl" (e.g., Run FFT on File X) into a queue. Any available worker can pick it up. This prevents the system from crashing if one service is slow.
+
+### D. The Worker Pool (The Scalable Muscle)
+- **Role**: Ephemeral Kubernetes Pods that wake up, do the math, and die.
+- **Design**: Each worker is a specialized microservice (e.g., a "Physics-Worker"). It pulls data from storage, applies the logic, and writes the result back.
+- **Scalability**: If a user uploads a 50GB dataset, Kubernetes automatically spins up 20 workers to process it in parallel.
+
+### E. Storage (The Immutable Vault)
+- **Role**: MinIO
+- **Deign**: We treat data as Objects, not files. Once an object is written (like `experiment_raw.csv`) it is never changed. Every analysis creates a new object. This ensures 100% scientific reproducibility.
+
+## 3. Observability
+
+- **Distributed Tracing**: Every "Request" through Sino is tagged with a unique Trace ID. We can see exactly how long the data spent in the queue versus how long the actual physics math took.
+- **Health Probes**: Kubernetes constantly asks every service: *"Are you alive? Are you ready to work?"* If a worker hangs on a complex calculation, Sino kills it and restarts it.
+
+## 4. The "Sino" System Interaction Map
+
+Here is how the components interact in a high-level flow:
+
+1. UI -> Sends DAG to Orchestrator
+2. Orchestrator -> Breaks DAG into Tasks and sends to NATS
+3. Workers -> Pull Tasks from NATS, pull Data from MinIO.
+4. Workers -> Run Physics Logic, write Results to MinIO.
+5. Persistence Layer -> Records the Lineage (Input -> Function -> Output).
