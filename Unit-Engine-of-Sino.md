@@ -19,3 +19,11 @@ To represent a unit, we look at its **formula **and put the exponents into the v
 The formula for velocity is _Distance/Time_, which is _L^1 * T^-1_
 - **Vector**: `[1, 0, -1, 0, 0, 0, 0]`
 - (Length is power 1, Time is power -1, everything else is 0).
+
+### Example B: Force (Newtons)
+From Newton's Second Law (_F=ma_), Force is _Mass x Acceleration_. Acceleration is _Length/Time^2_. So, Force is _M^1 * L^1 * T^-2_.
+ - **Vector**: `[1, 1, -2, 0, 0, 0, 0]`
+
+### Example C: Pure Numbers (Scalars)
+A dimensionless number (like $\pi$ or a count of 10 apples) has no units.
+- **Vector**: `[0, 0, 0, 0, 0, 0, 0]`
